@@ -13,6 +13,9 @@ module Api
           payload: params.to_unsafe_h
         )
 
+        ProcessWebhookJob.perform_later(webhook_event.id)
+        head :accepted # 202 Accepted: recibido y encolado para proceso asíncrono
+
         head :ok
       rescue ActiveRecord::RecordNotUnique
         head :ok

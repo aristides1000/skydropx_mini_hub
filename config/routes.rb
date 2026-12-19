@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       post "webhooks/tracking", to: "webhooks#tracking"
+      post "quotes", to: "quotes#create"
     end
   end
 end
