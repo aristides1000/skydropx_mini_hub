@@ -25,8 +25,13 @@ class CarrierQuoter
   private
 
   def fetch_rate(carrier)
+    if Rails.env.development?
+	base = { "dhl" => 65, "fedex" => 55, "estafeta" => 45 }.fetch(carrier, 50)
+	return { carrier: carrier, price: (base * @weight_kg).round(2), currency: "MXN" }
+    end
+
     conn = Faraday.new(url: "https://api.#{carrier}.example.com") do |f|
-      f.options.timeout = 2
+	f.options.timeout = 2
     end
 
     response = conn.post("/rates") do |req|
