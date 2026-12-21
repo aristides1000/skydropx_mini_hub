@@ -9,7 +9,16 @@ RSpec.describe CarrierQuoter do
       expect(result[:rates]).to eq([])
     end
 
-    it "returns rates from available carriers for a valid zip code" do
+    it "returns rates from available carriers using WebMock" do
+      %w[dhl fedex estafeta].each do |carrier|
+        stub_request(:post, "https://api.#{carrier}.example.com/rates")
+          .to_return(
+            status: 200,
+            body: { price: 100.0, currency: "MXN" }.to_json,
+            headers: { "Content-Type" => "application/json" }
+          )
+      end
+
       result = described_class.new(zip_code: "06600", weight_kg: 2).call
 
       expect(result[:error]).to be_nil

@@ -25,10 +25,20 @@ class CarrierQuoter
   private
 
   def fetch_rate(carrier)
-    # Simulación de llamada HTTP con timeout real usando Faraday
-    conn = Faraday.new { |f| f.options.timeout = 2 }
-    { carrier: carrier, price: (@weight_kg * 50).round(2), currency: "MXN" }
-  rescue Faraday::TimeoutError, Faraday::ConnectionFailed
-    nil # Si una paquetería cae, las demás siguen respondiendo
+    conn = Faraday.new(url: "https://api.#{carrier}.example.com") do |f|
+      f.options.timeout = 2
+    end
+
+    response = conn.post("/rates") do |req|
+      req.headers["Content-Type"] = "application/json"
+      req.body = { zip_code: @zip_code, weight_kg: @weight_kg }.to_json
+    end
+
+    return nil unless response.success?
+
+    data = JSON.parse(response.body)
+    { carrier: carrier, price: data["price"], currency: data["currency"] }
+  rescue Faraday::TimeoutError, Faraday::ConnectionFailed, JSON::ParserError
+    nil
   end
 end
